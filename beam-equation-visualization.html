@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>具有时滞的粘弹性阻尼与仿射线性边界条件的梁方程</title>
+    <!-- MathJax 用于数学公式渲染 -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <!-- Chart.js 用于可视化 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Plotly 用于3D可视化 -->
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f9ff;
+            color: #333;
+            line-height: 1.6;
+            padding-bottom: 50px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            color: white;
+            padding: 40px 0;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            text-align: center;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+        
+        .authors {
+            text-align: center;
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+        
+        .section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+        }
+        
+        .section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        h2 {
+            color: #1a2980;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #26d0ce;
+        }
+        
+        h3 {
+            color: #1a2980;
+            margin: 20px 0 15px 0;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+        
+        .math-equation {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #26d0ce;
+            overflow-x: auto;
+        }
+        
+        .math-equation code {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.1rem;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin: 25px 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        th {
+            background-color: #1a2980;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+        
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        tr:hover {
+            background-color: #eef7ff;
+        }
+        
+        .visualization-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .chart-box {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        canvas {
+            max-height: 400px;
+        }
+        
+        .concepts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .concept-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            border-top: 4px solid #26d0ce;
+        }
+        
+        .concept-title {
+            font-weight: bold;
+            color: #1a2980;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .results-list {
+            margin-left: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .results-list li {
+            margin-bottom: 10px;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+        
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        label {
+            font-weight: bold;
+            color: #1a2980;
+        }
+        
+        input[type="range"] {
+            width: 200px;
+        }
+        
+        .value-display {
+            background-color: #f0f7ff;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .chart-box {
+                min-width: 100%;
+            }
+            
+            .concepts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>具有时滞的粘弹性阻尼与仿射线性边界条件的梁方程</h1>
+            <div class="subtitle">长时动力学行为与全局吸引子分析</div>
+            <div class="authors">刘林芳¹, 谢斌²</div>
+            <div class="authors">¹西北大学数学学院, ²湖北民族大学数统学院</div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- 摘要部分 -->
+        <section class="section">
+            <h2>摘要</h2>
+            <p>本文研究具有粘弹性阻尼和仿射线性边界条件的线性时滞梁方程的长时动力学行为。通过经典半群方法获得相应自治系统的适定性。证明了由温和解生成的动力系统 \((\mathcal{H}, S_t)\) 在相空间 \(\mathcal{H}\) 的拓扑下具有紧的全局吸引子 \(\mathfrak{A}\)，且该吸引子具有有限的分形维数和Hausdorff维数（当时滞 \(\tau\) 足够小时）。</p>
+            <div class="math-equation">
+                \( u_{tt} + \Delta^2 u - \int_{-\infty}^{t} g(t-s)\Delta^2 u(s)ds + \mu u_t(t-\tau) = 0 \)
+            </div>
+        </section>
+        
+        <!-- 数学模型部分 -->
+        <section class="section">
+            <h2>数学模型与转化</h2>
+            <p>原始方程包含时滞项和记忆项，通过引入历史变量和时滞变量转化为自治系统：</p>
+            
+            <h3>历史变量定义</h3>
+            <div class="math-equation">
+                \( \eta^t(x,s) = u(x,t) - u(x,t-s), \quad s \ge 0 \)
+            </div>
+            
+            <h3>时滞变量定义</h3>
+            <div class="math-equation">
+                \( z(t,p) = u_t(x, t - \tau p), \quad p \in [0,1] \)
+            </div>
+            
+            <h3>自治系统</h3>
+            <div class="math-equation">
+                \[
+                \begin{cases}
+                u_{tt} + \kappa\Delta^2 u + \int_0^\infty g(s)\Delta^2 \eta^t(s)ds + \mu z(1) = 0 & \text{in } \Omega \times \mathbb{R}^+ \\
+                \eta_t^t = -\eta_s^t + u_t & \text{in } \Omega \times \mathbb{R}^+ \times \mathbb{R}^+ \\
+                \tau z_t + z_p = 0 & \text{in } \Omega \times \mathbb{R}^+ \times \mathbb{R}^+
+                \end{cases}
+                \]
+            </div>
+            
+            <div class="controls">
+                <div class="control-group">
+                    <label for="delayParam">时滞参数 τ:</label>
+                    <input type="range" id="delayParam" min="0.1" max="2.0" step="0.1" value="0.5">
+                    <span id="delayValue" class="value-display">0.5</span>
+                </div>
+                
+                <div class="control-group">
+                    <label for="dampingParam">阻尼参数 μ:</label>
+                    <input type="range" id="dampingParam" min="0.1" max="3.0" step="0.1" value="1.0">
+                    <span id="dampingValue" class="value-display">1.0</span>
+                </div>
+            </div>
+            
+            <!-- 参数影响可视化 -->
+            <h3>参数影响实时观察</h3>
+            <div class="visualization-container">
+                <div class="chart-box">
+                    <h4>时滞效应对比</h4>
+                    <p>调整时滞参数τ，观察系统响应的变化</p>
+                    <div id="paramDelayChart" style="height: 250px;"></div>
+                </div>
+                
+                <div class="chart-box">
+                    <h4>能量衰减速率</h4>
+                    <p>阻尼参数μ对系统能量衰减的影响</p>
+                    <div id="paramEnergyChart" style="height: 250px;"></div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 相空间构造部分 -->
+        <section class="section">
+            <h2>相空间构造</h2>
+            <p>扩展相空间 \(\mathcal{H}\) 将系统的所有历史信息"瞬时化"为当前状态的一部分：</p>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>符号</th>
+                            <th>空间定义</th>
+                            <th>物理意义</th>
+                            <th>内积/范数特征</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>W</strong></td>
+                            <td>\(W = \{ v \in H^2(\Omega) \mid v\vert_{\Gamma_0} = \frac{\partial v}{\partial \nu} \vert_{\Gamma_0} = 0 \}\)</td>
+                            <td>满足边界条件的位移场空间，对应弹性势能</td>
+                            <td>\((u, v)_W = (\Delta u, \Delta v)\)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>\(L^2(\Omega)\)</strong></td>
+                            <td>标准平方可积函数空间</td>
+                            <td>速度场空间，其范数平方代表系统的动能</td>
+                            <td>\((u, v) = \int_\Omega u(x)v(x)dx\)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>\(L_g^2(\mathbb{R}^+; W)\)</strong></td>
+                            <td>值域在 \(W\) 中，在 \(\mathbb{R}^+\) 上关于权重函数 \(g(s)\) 平方可积的函数空间</td>
+                            <td>粘弹性记忆历史空间，描述位移的历史差异</td>
+                            <td>\((\eta, \xi)_{g,W} = \int_0^\infty g(s)(\Delta \eta(s), \Delta \xi(s)) ds\)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>\(L^2((0,1); L^2(\Omega))\)</strong></td>
+                            <td>定义在区间 \((0,1)\) 上，值域在 \(L^2(\Omega)\) 中的平方可积函数空间</td>
+                            <td>时滞变量空间，描述时滞效应在传输通道中的状态</td>
+                            <td>\((z_1, z_2) = \tau \vert \mu \vert \int_0^1 (z_1(p), z_2(p))_{L^2(\Omega)} dp\)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="math-equation">
+                \[
+                \mathcal{H} = W \times L^2(\Omega) \times L_g^2(\mathbb{R}^+; W) \times L^2((0,1); L^2(\Omega))
+                \]
+            </div>
+        </section>
+        
+        <!-- 关键概念可视化 -->
+        <section class="section">
+            <h2>关键概念可视化</h2>
+            
+            <div class="concepts-grid">
+                <div class="concept-card">
+                    <div class="concept-title">粘弹性记忆效应</div>
+                    <p>材料应力不仅依赖于当前应变，还依赖于应变历史。记忆核 \(g(s)\) 描述记忆衰减速率。</p>
+                    <div id="memoryKernelChart" style="height: 200px;"></div>
+                </div>
+                
+                <div class="concept-card">
+                    <div class="concept-title">时滞效应</div>
+                    <p>系统响应不仅依赖于当前状态，还依赖于过去状态。时滞可能引起系统失稳或振荡。</p>
+                    <div id="delayEffectChart" style="height: 200px;"></div>
+                </div>
+                
+                <div class="concept-card">
+                    <div class="concept-title">能量衰减</div>
+                    <p>系统能量随时间指数衰减，证明系统是耗散的，这是全局吸引子存在的前提。</p>
+                    <div id="energyDecayChart" style="height: 200px;"></div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 主要结果可视化 -->
+        <section class="section">
+            <h2>主要结果与数值模拟</h2>
+            
+            <div class="visualization-container">
+                <div class="chart-box">
+                    <h3>全局吸引子存在性</h3>
+                    <p>在时滞足够小的情况下，系统存在紧的全局吸引子 \(\mathfrak{A}\)。</p>
+                    <canvas id="attractorChart"></canvas>
+                    <p id="attractorInfo">当前参数下，吸引子存在性：<span id="existenceStatus">成立</span></p>
+                </div>
+                
+                <div class="chart-box">
+                    <h3>能量泛函衰减</h3>
+                    <p>系统能量 \(E(t)\) 随时间指数衰减，衰减速率依赖于时滞参数 \(\tau\) 和阻尼参数 \(\mu\)。</p>
+                    <canvas id="energyChart"></canvas>
+                    <p>初始能量: <span id="initialEnergy">10.0</span>，最终能量: <span id="finalEnergy">0.5</span></p>
+                </div>
+            </div>
+            
+            <h3>主要定理</h3>
+            <div class="results-list">
+                <ol>
+                    <li><strong>适定性</strong>: 对任意初始值 \(V_0 \in \mathcal{H}\)，系统存在唯一温和解。</li>
+                    <li><strong>耗散性</strong>: 系统存在有界吸收集，是耗散的动力系统。</li>
+                    <li><strong>全局吸引子</strong>: 系统 \((\mathcal{H}, S_t)\) 存在紧的全局吸引子 \(\mathfrak{A}\)。</li>
+                    <li><strong>有限维性</strong>: 吸引子 \(\mathfrak{A}\) 具有有限的分形维数和Hausdorff维数。</li>
+                    <li><strong>正则性</strong>: 吸引子中的全轨迹具有更高的正则性。</li>
+                </ol>
+            </div>
+        </section>
+        
+        <!-- 3D相空间可视化 -->
+        <section class="section">
+            <h2>相空间轨迹可视化</h2>
+            <p>系统状态在相空间 \(\mathcal{H}\) 中的演化轨迹，展示向全局吸引子的收敛过程。</p>
+            <div id="phaseSpace3D" style="height: 500px;"></div>
+        </section>
+        
+        <footer>
+            <p>© 2025 | 本研究得到国家自然科学基金（12571267, 11901448）支持</p>
+            <p>参考文献: Liu, L., & Xie, B. (2025). Limit behavior for a delayed beam equation with viscoelastic damping and affine linear boundary condition.</p>
+        </footer>
+    </div>
+
+    <script>
+        // 初始化参数
+        let tau = 0.5;
+        let mu = 1.0;
+        
+        // 更新参数显示
+        document.getElementById('delayParam').addEventListener('input', function() {
+            tau = parseFloat(this.value);
+            document.getElementById('delayValue').textContent = tau.toFixed(1);
+            updateVisualizations();
+        });
+        
+        document.getElementById('dampingParam').addEventListener('input', function() {
+            mu = parseFloat(this.value);
+            document.getElementById('dampingValue').textContent = mu.toFixed(1);
+            updateVisualizations();
+        });
+        
+        // 记忆核函数 (指数衰减)
+        function memoryKernel(s) {
+            return Math.exp(-1.5 * s) * (1 + 0.3 * Math.sin(2 * s));
+        }
+        
+        // 能量衰减函数
+        function energyFunction(t) {
+            // 能量随时间指数衰减，衰减速率受tau和mu影响
+            const decayRate = 0.5 / (1 + 0.5 * tau) * mu;
+            return 10 * Math.exp(-decayRate * t) + 0.1 * Math.sin(3 * t) * Math.exp(-0.2 * t);
+        }
+        
+        // 时滞效应函数
+        function delayEffect(t) {
+            return Math.sin(t) + 0.5 * Math.sin(t - tau) * Math.exp(-0.3 * t);
+        }
+        
+        // 初始化记忆核图表
+        function initMemoryKernelChart() {
+            const ctx = document.createElement('canvas');
+            document.getElementById('memoryKernelChart').appendChild(ctx);
+            
+            const times = [];
+            const kernelValues = [];
+            for (let s = 0; s <= 5; s += 0.1) {
+                times.push(s);
+                kernelValues.push(memoryKernel(s));
+            }
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: times.map(t => t.toFixed(1)),
+                    datasets: [{
+                        label: '记忆核 g(s)',
+                        data: kernelValues,
+                        borderColor: '#1a2980',
+                        backgroundColor: 'rgba(26, 41, 128, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: '时间 s'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'g(s)'
+                            },
+                            min: 0
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 初始化时滞效应图表
+        function initDelayEffectChart() {
+            const ctx = document.createElement('canvas');
+            document.getElementById('delayEffectChart').appendChild(ctx);
+            
+            const times = [];
+            const withDelay = [];
+            const withoutDelay = [];
+            
+            for (let t = 0; t <= 10; t += 0.2) {
+                times.push(t);
+                withDelay.push(delayEffect(t));
+                withoutDelay.push(Math.sin(t));
+            }
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: times.map(t => t.toFixed(1)),
+                    datasets: [
+                        {
+                            label: '无时滞',
+                            data: withoutDelay,
+                            borderColor: '#26d0ce',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            tension: 0.4
+                        },
+                        {
+                            label: '有时滞',
+                            data: withDelay,
+                            borderColor: '#ff6b6b',
+                            borderWidth: 2,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: '时间 t'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: '响应'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 初始化能量衰减图表
+        function initEnergyDecayChart() {
+            const ctx = document.createElement('canvas');
+            document.getElementById('energyDecayChart').appendChild(ctx);
+            
+            const times = [];
+            const energies = [];
+            
+            for (let t = 0; t <= 10; t += 0.2) {
+                times.push(t);
+                energies.push(energyFunction(t));
+            }
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: times.map(t => t.toFixed(1)),
+                    datasets: [{
+                        label: '能量 E(t)',
+                        data: energies,
+                        borderColor: '#4CAF50',
+                        backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: '时间 t'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'E(t)'
+                            },
+                            min: 0
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 初始化吸引子图表
+        function initAttractorChart() {
+            const ctx = document.getElementById('attractorChart');
+            
+            // 生成吸引子的随机点 (模拟)
+            const attractorPoints = [];
+            const pointCount = 100;
+            
+            for (let i = 0; i < pointCount; i++) {
+                const angle = Math.random() * 2 * Math.PI;
+                const radius = 0.5 + 0.5 * Math.random();
+                const x = radius * Math.cos(angle) + (Math.random() - 0.5) * 0.2;
+                const y = radius * Math.sin(angle) + (Math.random() - 0.5) * 0.2;
+                attractorPoints.push({x, y});
+            }
+            
+            new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: '全局吸引子 \(\mathfrak{A}\)',
+                        data: attractorPoints,
+                        backgroundColor: 'rgba(26, 41, 128, 0.6)',
+                        borderColor: 'rgba(26, 41, 128, 1)',
+                        borderWidth: 1,
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `(${context.parsed.x.toFixed(2)}, ${context.parsed.y.toFixed(2)})`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: '位移 u'
+                            },
+                            min: -1.5,
+                            max: 1.5
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: '速度 u_t'
+                            },
+                            min: -1.5,
+                            max: 1.5
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 初始化能量图表
+        function initEnergyChart() {
+            const ctx = document.getElementById('energyChart');
+            
+            const times = [];
+            const energies = [];
+            
+            for (let t = 0; t <= 20; t += 0.5) {
+                times.push(t);
+                // 能量衰减受参数影响
+                const decayRate = 0.5 / (1 + 0.5 * tau) * mu;
+                const energy = 10 * Math.exp(-decayRate * t) + 0.1 * Math.sin(2 * t) * Math.exp(-0.2 * t);
+                energies.push(energy);
+            }
+            
+            document.getElementById('initialEnergy').textContent = energies[0].toFixed(1);
+            document.getElementById('finalEnergy').textContent = energies[energies.length-1].toFixed(1);
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: times.map(t => t.toFixed(1)),
+                    datasets: [{
+                        label: '系统能量 E(t)',
+                        data: energies,
+                        borderColor: '#FF9800',
+                        backgroundColor: 'rgba(255, 152, 0, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: '时间 t'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: '能量 E(t)'
+                            },
+                            min: 0
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 初始化3D相空间可视化
+        function init3DPhaseSpace() {
+            // 生成轨迹数据
+            const trajectory = [];
+            const pointCount = 100;
+            
+            // 模拟系统轨迹 (三维简化表示)
+            for (let i = 0; i < pointCount; i++) {
+                const t = i * 0.2;
+                const u = Math.sin(t) * Math.exp(-0.1 * t);
+                const u_t = Math.cos(t) * Math.exp(-0.1 * t);
+                const eta = 0.3 * Math.sin(0.5 * t) * Math.exp(-0.15 * t);
+                
+                trajectory.push({
+                    x: u,
+                    y: u_t,
+                    z: eta,
+                    t: t
+                });
+            }
+            
+            const trace = {
+                x: trajectory.map(p => p.x),
+                y: trajectory.map(p => p.y),
+                z: trajectory.map(p => p.z),
+                mode: 'lines+markers',
+                type: 'scatter3d',
+                marker: {
+                    size: 4,
+                    color: trajectory.map(p => p.t),
+                    colorscale: 'Viridis',
+                    showscale: true,
+                    colorbar: {
+                        title: '时间 t'
+                    }
+                },
+                line: {
+                    width: 4,
+                    color: trajectory.map(p => p.t),
+                    colorscale: 'Viridis',
+                    showscale: false
+                },
+                name: '相空间轨迹'
+            };
+            
+            // 添加吸引子点云
+            const attractorPoints = [];
+            for (let i = 0; i < 50; i++) {
+                const r = 0.3 + 0.2 * Math.random();
+                const theta = Math.random() * 2 * Math.PI;
+                const phi = Math.random() * Math.PI;
+                
+                attractorPoints.push({
+                    x: r * Math.sin(phi) * Math.cos(theta),
+                    y: r * Math.sin(phi) * Math.sin(theta),
+                    z: r * Math.cos(phi)
+                });
+            }
+            
+            const attractorTrace = {
+                x: attractorPoints.map(p => p.x),
+                y: attractorPoints.map(p => p.y),
+                z: attractorPoints.map(p => p.z),
+                mode: 'markers',
+                type: 'scatter3d',
+                marker: {
+                    size: 3,
+                    color: '#ff6b6b',
+                    opacity: 0.7
+                },
+                name: '全局吸引子'
+            };
+            
+            const layout = {
+                margin: { l: 0, r: 0, b: 0, t: 30 },
+                scene: {
+                    xaxis: { title: '位移 u' },
+                    yaxis: { title: '速度 u_t' },
+                    zaxis: { title: '记忆变量 η' },
+                    camera: {
+                        eye: { x: 1.5, y: 1.5, z: 1.5 }
+                    }
+                },
+                height: 500
+            };
+            
+            Plotly.newPlot('phaseSpace3D', [trace, attractorTrace], layout);
+        }
+        
+        // 更新所有可视化
+        function updateVisualizations() {
+            // 更新吸引子存在性信息
+            const exists = tau < 1.0; // 假设当时滞小于1时吸引子存在
+            document.getElementById('existenceStatus').textContent = exists ? "成立" : "可能不成立";
+            document.getElementById('existenceStatus').style.color = exists ? "#4CAF50" : "#ff6b6b";
+            
+            // 重新绘制能量图表
+            const energyCtx = document.getElementById('energyChart');
+            if (energyCtx) {
+                const energyChartInstance = Chart.getChart(energyCtx);
+                if (energyChartInstance) {
+                    energyChartInstance.destroy();
+                }
+                initEnergyChart();
+            }
+            
+            // 更新参数影响图表
+            updateParameterCharts();
+            
+            // 更新3D可视化
+            const phaseSpaceDiv = document.getElementById('phaseSpace3D');
+            if (phaseSpaceDiv) {
+                Plotly.purge(phaseSpaceDiv);
+                init3DPhaseSpace();
+            }
+        }
+        
+        // 初始化参数影响图表
+        function initParameterCharts() {
+            initParamDelayChart();
+            initParamEnergyChart();
+        }
+        
+        // 初始化时滞参数影响图表
+        function initParamDelayChart() {
+            const ctx = document.createElement('canvas');
+            document.getElementById('paramDelayChart').appendChild(ctx);
+            
+            const times = [];
+            const responseSmallDelay = [];
+            const responseLargeDelay = [];
+            const responseCurrentDelay = [];
+            
+            for (let t = 0; t <= 10; t += 0.1) {
+                times.push(t);
+                // 小时滞响应
+                responseSmallDelay.push(Math.sin(t) + 0.3 * Math.sin(t - 0.3) * Math.exp(-0.1 * t));
+                // 大时滞响应
+                responseLargeDelay.push(Math.sin(t) + 0.8 * Math.sin(t - 1.5) * Math.exp(-0.05 * t));
+                // 当前时滞响应
+                responseCurrentDelay.push(Math.sin(t) + 0.5 * Math.sin(t - tau) * Math.exp(-0.08 * t));
+            }
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: times.map(t => t.toFixed(1)),
+                    datasets: [
+                        {
+                            label: '小时滞 (τ=0.3)',
+                            data: responseSmallDelay,
+                            borderColor: '#4CAF50',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            tension: 0.3
+                        },
+                        {
+                            label: `当前时滞 (τ=${tau})`,
+                            data: responseCurrentDelay,
+                            borderColor: '#ff6b6b',
+                            borderWidth: 3,
+                            tension: 0.4
+                        },
+                        {
+                            label: '大时滞 (τ=1.5)',
+                            data: responseLargeDelay,
+                            borderColor: '#2196F3',
+                            borderWidth: 2,
+                            borderDash: [2, 2],
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                boxWidth: 15,
+                                padding: 10
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: '时间 t'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: '系统响应'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 初始化阻尼参数影响图表
+        function initParamEnergyChart() {
+            const ctx = document.createElement('canvas');
+            document.getElementById('paramEnergyChart').appendChild(ctx);
+            
+            const times = [];
+            const energySmallDamping = [];
+            const energyCurrentDamping = [];
+            const energyLargeDamping = [];
+            
+            for (let t = 0; t <= 15; t += 0.2) {
+                times.push(t);
+                // 小阻尼能量衰减
+                energySmallDamping.push(10 * Math.exp(-0.2 * t) + 0.5 * Math.sin(3 * t) * Math.exp(-0.1 * t));
+                // 大阻尼能量衰减
+                energyLargeDamping.push(10 * Math.exp(-1.5 * t) + 0.2 * Math.sin(3 * t) * Math.exp(-0.8 * t));
+                // 当前阻尼能量衰减
+                energyCurrentDamping.push(10 * Math.exp(-0.8 * mu * t) + 0.3 * Math.sin(3 * t) * Math.exp(-0.4 * t));
+            }
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: times.map(t => t.toFixed(1)),
+                    datasets: [
+                        {
+                            label: '小阻尼 (μ=0.3)',
+                            data: energySmallDamping,
+                            borderColor: '#FF9800',
+                            backgroundColor: 'rgba(255, 152, 0, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.3
+                        },
+                        {
+                            label: `当前阻尼 (μ=${mu})`,
+                            data: energyCurrentDamping,
+                            borderColor: '#9C27B0',
+                            backgroundColor: 'rgba(156, 39, 176, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: '大阻尼 (μ=2.5)',
+                            data: energyLargeDamping,
+                            borderColor: '#00BCD4',
+                            backgroundColor: 'rgba(0, 188, 212, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                boxWidth: 15,
+                                padding: 10
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: '时间 t'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: '系统能量 E(t)'
+                            },
+                            min: 0
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 更新参数影响图表
+        function updateParameterCharts() {
+            // 更新时滞参数影响图表
+            const delayCtx = document.getElementById('paramDelayChart');
+            if (delayCtx && delayCtx.firstChild) {
+                const delayChartInstance = Chart.getChart(delayCtx.firstChild);
+                if (delayChartInstance) {
+                    delayChartInstance.destroy();
+                }
+                delayCtx.innerHTML = '';
+                initParamDelayChart();
+            }
+            
+            // 更新阻尼参数影响图表
+            const energyCtx = document.getElementById('paramEnergyChart');
+            if (energyCtx && energyCtx.firstChild) {
+                const energyChartInstance = Chart.getChart(energyCtx.firstChild);
+                if (energyChartInstance) {
+                    energyChartInstance.destroy();
+                }
+                energyCtx.innerHTML = '';
+                initParamEnergyChart();
+            }
+        }
+        
+        // 初始化所有图表
+        window.onload = function() {
+            // 等待MathJax加载完成
+            setTimeout(() => {
+                initMemoryKernelChart();
+                initDelayEffectChart();
+                initEnergyDecayChart();
+                initAttractorChart();
+                initEnergyChart();
+                init3DPhaseSpace();
+                initParameterCharts();
+                
+                // 初始参数显示
+                document.getElementById('delayValue').textContent = tau.toFixed(1);
+                document.getElementById('dampingValue').textContent = mu.toFixed(1);
+            }, 500);
+        };
+    </script>
+</body>
+</html>

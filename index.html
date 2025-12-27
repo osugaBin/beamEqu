@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beam Equation with Viscoelastic Damping and Delay</title>
+    <!-- MathJax for mathematical formula rendering -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <!-- Chart.js for visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Plotly for 3D visualization -->
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f9ff;
+            color: #333;
+            line-height: 1.6;
+            padding-bottom: 50px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            color: white;
+            padding: 40px 0;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            text-align: center;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+        
+        .authors {
+            text-align: center;
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+        
+        .section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+        }
+        
+        .section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        h2 {
+            color: #1a2980;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #26d0ce;
+        }
+        
+        h3 {
+            color: #1a2980;
+            margin: 20px 0 15px 0;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+        
+        .math-equation {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #26d0ce;
+            overflow-x: auto;
+        }
+        
+        .math-equation code {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.1rem;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin: 25px 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        th {
+            background-color: #1a2980;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+        
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        tr:hover {
+            background-color: #eef7ff;
+        }
+        
+        .visualization-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .chart-box {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        canvas {
+            max-height: 400px;
+        }
+        
+        .concepts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .concept-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            border-top: 4px solid #26d0ce;
+        }
+        
+        .concept-title {
+            font-weight: bold;
+            color: #1a2980;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .results-list {
+            margin-left: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .results-list li {
+            margin-bottom: 10px;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+        
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        label {
+            font-weight: bold;
+            color: #1a2980;
+        }
+        
+        input[type="range"] {
+            width: 200px;
+        }
+        
+        .value-display {
+            background-color: #f0f7ff;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .chart-box {
+                min-width: 100%;
+            }
+            
+            .concepts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Beam Equation with Viscoelastic Damping and Affine Linear Boundary Conditions</h1>
+            <div class="subtitle">Long-time Dynamical Behavior and Global Attractor Analysis</div>
+            <div class="authors">Linfang Liu¹, Bin Xie²</div>
+            <div class="authors">¹School of Mathematics, Northwest University, ²School of Mathematics and Statistics, Hubei Minzu University</div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- Abstract Section -->
+        <section class="section">
+            <h2>Abstract</h2>
+            <p>This paper studies the long-time dynamical behavior of a linear delayed beam equation with viscoelastic damping and affine linear boundary conditions. The well-posedness of the corresponding autonomous system is obtained through classical semigroup methods. It is proven that the dynamical system \((\mathcal{H}, S_t)\) generated by mild solutions has a compact global attractor \(\mathfrak{A}\) in the topology of phase space \(\mathcal{H}\), and the attractor has finite fractal dimension and Hausdorff dimension (when the delay \(\tau\) is sufficiently small).</p>
+            <div class="math-equation">
+                \( u_{tt} + \Delta^2 u - \int_{-\infty}^{t} g(t-s)\Delta^2 u(s)ds + \mu u_t(t-\tau) = 0 \)
+            </div>
+        </section>
+        
+        <!-- Mathematical Model Section -->
+        <section class="section">
+            <h2>Mathematical Model and Transformation</h2>
+            <p>The original equation contains delay terms and memory terms, which are transformed into an autonomous system by introducing historical variables and delay variables:</p>
+            
+            <h3>Historical Variable Definition</h3>
+            <div class="math-equation">
+                \( \eta^t(x,s) = u(x,t) - u(x,t-s), \quad s \ge 0 \)
+            </div>
+            
+            <h3>Delay Variable Definition</h3>
+            <div class="math-equation">
+                \( z(t,p) = u_t(x, t - \tau p), \quad p \in [0,1] \)
+            </div>
+            
+            <h3>Autonomous System</h3>
+            <div class="math-equation">
+                \[
+                \begin{cases}
+                u_{tt} + \kappa\Delta^2 u + \int_0^\infty g(s)\Delta^2 \eta^t(s)ds + \mu z(1) = 0 & \text{in } \Omega \times \mathbb{R}^+ \\
+                \eta_t^t = -\eta_s^t + u_t & \text{in } \Omega \times \mathbb{R}^+ \times \mathbb{R}^+ \\
+                \tau z_t + z_p = 0 & \text{in } \Omega \times \mathbb{R}^+ \times \mathbb{R}^+
+                \end{cases}
+                \]
+            </div>
+            
+            <div class="controls">
+                <div class="control-group">
+                    <label for="delayParam">Delay Parameter τ:</label>
+                    <input type="range" id="delayParam" min="0.1" max="2.0" step="0.1" value="0.5">
+                    <span id="delayValue" class="value-display">0.5</span>
+                </div>
+                
+                <div class="control-group">
+                    <label for="dampingParam">Damping Parameter μ:</label>
+                    <input type="range" id="dampingParam" min="0.1" max="3.0" step="0.1" value="1.0">
+                    <span id="dampingValue" class="value-display">1.0</span>
+                </div>
+            </div>
+            
+            <!-- Parameter Impact Visualization -->
+            <h3>Real-time Parameter Impact Observation</h3>
+            <div class="visualization-container">
+                <div class="chart-box">
+                    <h4>Delay Effect Comparison</h4>
+                    <p>Adjust delay parameter τ to observe changes in system response</p>
+                    <div id="paramDelayChart" style="height: 250px;"></div>
+                </div>
+                
+                <div class="chart-box">
+                    <h4>Energy Decay Rate</h4>
+                    <p>Impact of damping parameter μ on system energy decay</p>
+                    <div id="paramEnergyChart" style="height: 250px;"></div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Phase Space Construction Section -->
+        <section class="section">
+            <h2>Phase Space Construction</h2>
+            <p>The extended phase space \(\mathcal{H}\) "instantizes" all historical information of the system as part of the current state:</p>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Symbol</th>
+                            <th>Space Definition</th>
+                            <th>Physical Meaning</th>
+                            <th>Inner Product/Norm Features</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>W</strong></td>
+                            <td>\(W = \{ v \in H^2(\Omega) \mid v\vert_{\Gamma_0} = \frac{\partial v}{\partial \nu} \vert_{\Gamma_0} = 0 \}\)</td>
+                            <td>Displacement field space satisfying boundary conditions, corresponding to elastic potential energy</td>
+                            <td>\((u, v)_W = (\Delta u, \Delta v)\)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>\(L^2(\Omega)\)</strong></td>
+                            <td>Standard square integrable function space</td>
+                            <td>Velocity field space, whose norm squared represents the system's kinetic energy</td>
+                            <td>\((u, v) = \int_\Omega u(x)v(x)dx\)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>\(L_g^2(\mathbb{R}^+; W)\)</strong></td>
+                            <td>Function space with range in \(W\), square integrable on \(\mathbb{R}^+\) with respect to weight function \(g(s)\)</td>
+                            <td>Viscoelastic memory history space, describing historical differences in displacement</td>
+                            <td>\((\eta, \xi)_{g,W} = \int_0^\infty g(s)(\Delta \eta(s), \Delta \xi(s)) ds\)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>\(L^2((0,1); L^2(\Omega))\)</strong></td>
+                            <td>Square integrable function space defined on interval \((0,1)\) with range in \(L^2(\Omega)\)</td>
+                            <td>Delay variable space, describing the state of delay effects in the transport channel</td>
+                            <td>\((z_1, z_2) = \tau \vert \mu \vert \int_0^1 (z_1(p), z_2(p))_{L^2(\Omega)} dp\)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="math-equation">
+                \[
+                \mathcal{H} = W \times L^2(\Omega) \times L_g^2(\mathbb{R}^+; W) \times L^2((0,1); L^2(\Omega))
+                \]
+            </div>
+        </section>
+        
+        <!-- Key Concepts Visualization -->
+        <section class="section">
+            <h2>Key Concepts Visualization</h2>
+            
+            <div class="concepts-grid">
+                <div class="concept-card">
+                    <div class="concept-title">Viscoelastic Memory Effect</div>
+                    <p>Material stress depends not only on current strain but also on strain history. The memory kernel \(g(s)\) describes the memory decay rate.</p>
+                    <div id="memoryKernelChart" style="height: 200px;"></div>
+                </div>
+                
+                <div class="concept-card">
+                    <div class="concept-title">Delay Effect</div>
+                    <p>System response depends not only on current state but also on past states. Delays can cause system instability or oscillations.</p>
+                    <div id="delayEffectChart" style="height: 200px;"></div>
+                </div>
+                
+                <div class="concept-card">
+                    <div class="concept-title">Energy Decay</div>
+                    <p>System energy decays exponentially over time, proving the system is dissipative, which is a prerequisite for the existence of global attractors.</p>
+                    <div id="energyDecayChart" style="height: 200px;"></div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Main Results Visualization -->
+        <section class="section">
+            <h2>Main Results and Numerical Simulation</h2>
+            
+            <div class="visualization-container">
+                <div class="chart-box">
+                    <h3>Global Attractor Existence</h3>
+                    <p>When the delay is sufficiently small, the system has a compact global attractor \(\mathfrak{A}\).</p>
+                    <canvas id="attractorChart"></canvas>
+                    <p id="attractorInfo">Current parameters, attractor existence: <span id="existenceStatus">established</span></p>
+                </div>
+                
+                <div class="chart-box">
+                    <h3>Energy Functional Decay</h3>
+                    <p>System energy \(E(t)\) decays exponentially over time, with decay rate dependent on delay parameter \(\tau\) and damping parameter \(\mu\).</p>
+                    <canvas id="energyChart"></canvas>
+                    <p>Initial energy: <span id="initialEnergy">10.0</span>, Final energy: <span id="finalEnergy">0.5</span></p>
+                </div>
+            </div>
+            
+            <h3>Main Theorems</h3>
+            <div class="results-list">
+                <ol>
+                    <li><strong>Well-posedness</strong>: For any initial value \(V_0 \in \mathcal{H}\), the system has a unique mild solution.</li>
+                    <li><strong>Dissipativity</strong>: The system has a bounded absorbing set and is a dissipative dynamical system.</li>
+                    <li><strong>Global Attractor</strong>: The system \((\mathcal{H}, S_t)\) has a compact global attractor \(\mathfrak{A}\).</li>
+                    <li><strong>Finite Dimensionality</strong>: The attractor \(\mathfrak{A}\) has finite fractal dimension and Hausdorff dimension.</li>
+                    <li><strong>Regularity</strong>: Complete trajectories in the attractor have higher regularity.</li>
+                </ol>
+            </div>
+        </section>
+        
+        <!-- 3D Phase Space Visualization -->
+        <section class="section">
+            <h2>Phase Space Trajectory Visualization</h2>
+            <p>Evolution trajectory of the system state in phase space \(\mathcal{H}\), showing the convergence process to the global attractor.</p>
+            <div id="phaseSpace3D" style="height: 500px;"></div>
+        </section>
+        
+        <footer>
+            <p>© 2025 | This research is supported by the National Natural Science Foundation of China (12571267, 11901448)</p>
+            <p>Reference: Liu, L., & Xie, B. (2025). Limit behavior for a delayed beam equation with viscoelastic damping and affine linear boundary condition.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Initialize parameters
+        let tau = 0.5;
+        let mu = 1.0;
+        
+        // Update parameter display
+        document.getElementById('delayParam').addEventListener('input', function() {
+            tau = parseFloat(this.value);
+            document.getElementById('delayValue').textContent = tau.toFixed(1);
+            updateVisualizations();
+        });
+        
+        document.getElementById('dampingParam').addEventListener('input', function() {
+            mu = parseFloat(this.value);
+            document.getElementById('dampingValue').textContent = mu.toFixed(1);
+            updateVisualizations();
+        });
+        
+        // Memory kernel function (exponential decay)
+        function memoryKernel(s) {
+            return Math.exp(-1.5 * s) * (1 + 0.3 * Math.sin(2 * s));
+        }
+        
+        // Energy decay function
+        function energyFunction(t) {
+            // Energy decays exponentially over time, decay rate affected by tau and mu
+            const decayRate = 0.5 / (1 + 0.5 * tau) * mu;
+            return 10 * Math.exp(-decayRate * t) + 0.1 * Math.sin(3 * t) * Math.exp(-0.2 * t);
+        }
+        
+        // Delay effect function
+        function delayEffect(t) {
+            return Math.sin(t) + 0.5 * Math.sin(t - tau) * Math.exp(-0.3 * t);
+        }
+        
+        // Initialize memory kernel chart
+        function initMemoryKernelChart() {
+            const ctx = document.createElement('canvas');
+            document.getElementById('memoryKernelChart').appendChild(ctx);
+            
+            const times = [];
+            const kernelValues = [];
+            for (let s = 0; s <= 5; s += 0.1) {
+                times.push(s);
+                kernelValues.push(memoryKernel(s));
+            }
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: times.map(t => t.toFixed(1)),
+                    datasets: [{
+                        label: 'Memory kernel g(s)',
+                        data: kernelValues,
+                        borderColor: '#1a2980',
+                        backgroundColor: 'rgba(26, 41, 128, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Time s'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'g(s)'
+                            },
+                            min: 0
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Initialize delay effect chart
+        function initDelayEffectChart() {
+            const ctx = document.createElement('canvas');
+            document.getElementById('delayEffectChart').appendChild(ctx);
+            
+            const times = [];
+            const withDelay = [];
+            const withoutDelay = [];
+            
+            for (let t = 0; t <= 10; t += 0.2) {
+                times.push(t);
+                withDelay.push(delayEffect(t));
+                withoutDelay.push(Math.sin(t));
+            }
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: times.map(t => t.toFixed(1)),
+                    datasets: [
+                        {
+                            label: 'Without delay',
+                            data: withoutDelay,
+                            borderColor: '#26d0ce',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            tension: 0.4
+                        },
+                        {
+                            label: 'With delay',
+                            data: withDelay,
+                            borderColor: '#ff6b6b',
+                            borderWidth: 2,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Time t'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Response'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Initialize energy decay chart
+        function initEnergyDecayChart() {
+            const ctx = document.createElement('canvas');
+            document.getElementById('energyDecayChart').appendChild(ctx);
+            
+            const times = [];
+            const energies = [];
+            
+            for (let t = 0; t <= 10; t += 0.2) {
+                times.push(t);
+                energies.push(energyFunction(t));
+            }
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: times.map(t => t.toFixed(1)),
+                    datasets: [{
+                        label: 'Energy E(t)',
+                        data: energies,
+                        borderColor: '#4CAF50',
+                        backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Time t'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'E(t)'
+                            },
+                            min: 0
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Initialize attractor chart
+        function initAttractorChart() {
+            const ctx = document.getElementById('attractorChart');
+            
+            // Generate attractor random points (simulation)
+            const attractorPoints = [];
+            const pointCount = 100;
+            
+            for (let i = 0; i < pointCount; i++) {
+                const angle = Math.random() * 2 * Math.PI;
+                const radius = 0.5 + 0.5 * Math.random();
+                const x = radius * Math.cos(angle) + (Math.random() - 0.5) * 0.2;
+                const y = radius * Math.sin(angle) + (Math.random() - 0.5) * 0.2;
+                attractorPoints.push({x, y});
+            }
+            
+            new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Global attractor \(\mathfrak{A}\)',
+                        data: attractorPoints,
+                        backgroundColor: 'rgba(26, 41, 128, 0.6)',
+                        borderColor: 'rgba(26, 41, 128, 1)',
+                        borderWidth: 1,
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `(${context.parsed.x.toFixed(2)}, ${context.parsed.y.toFixed(2)})`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Displacement u'
+                            },
+                            min: -1.5,
+                            max: 1.5
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Velocity u_t'
+                            },
+                            min: -1.5,
+                            max: 1.5
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Initialize energy chart
+        function initEnergyChart() {
+            const ctx = document.getElementById('energyChart');
+            
+            const times = [];
+            const energies = [];
+            
+            for (let t = 0; t <= 20; t += 0.5) {
+                times.push(t);
+                // Energy decay affected by parameters
+                const decayRate = 0.5 / (1 + 0.5 * tau) * mu;
+                const energy = 10 * Math.exp(-decayRate * t) + 0.1 * Math.sin(2 * t) * Math.exp(-0.2 * t);
+                energies.push(energy);
+            }
+            
+            document.getElementById('initialEnergy').textContent = energies[0].toFixed(1);
+            document.getElementById('finalEnergy').textContent = energies[energies.length-1].toFixed(1);
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: times.map(t => t.toFixed(1)),
+                    datasets: [{
+                        label: 'System energy E(t)',
+                        data: energies,
+                        borderColor: '#FF9800',
+                        backgroundColor: 'rgba(255, 152, 0, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Time t'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Energy E(t)'
+                            },
+                            min: 0
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Initialize 3D phase space visualization
+        function init3DPhaseSpace() {
+            // Generate trajectory data
+            const trajectory = [];
+            const pointCount = 100;
+            
+            // Simulate system trajectory (3D simplified representation)
+            for (let i = 0; i < pointCount; i++) {
+                const t = i * 0.2;
+                const u = Math.sin(t) * Math.exp(-0.1 * t);
+                const u_t = Math.cos(t) * Math.exp(-0.1 * t);
+                const eta = 0.3 * Math.sin(0.5 * t) * Math.exp(-0.15 * t);
+                
+                trajectory.push({
+                    x: u,
+                    y: u_t,
+                    z: eta,
+                    t: t
+                });
+            }
+            
+            const trace = {
+                x: trajectory.map(p => p.x),
+                y: trajectory.map(p => p.y),
+                z: trajectory.map(p => p.z),
+                mode: 'lines+markers',
+                type: 'scatter3d',
+                marker: {
+                    size: 4,
+                    color: trajectory.map(p => p.t),
+                    colorscale: 'Viridis',
+                    showscale: true,
+                    colorbar: {
+                        title: 'Time t'
+                    }
+                },
+                line: {
+                    width: 4,
+                    color: trajectory.map(p => p.t),
+                    colorscale: 'Viridis',
+                    showscale: false
+                },
+                name: 'Phase space trajectory'
+            };
+            
+            // Add attractor point cloud
+            const attractorPoints = [];
+            for (let i = 0; i < 50; i++) {
+                const r = 0.3 + 0.2 * Math.random();
+                const theta = Math.random() * 2 * Math.PI;
+                const phi = Math.random() * Math.PI;
+                
+                attractorPoints.push({
+                    x: r * Math.sin(phi) * Math.cos(theta),
+                    y: r * Math.sin(phi) * Math.sin(theta),
+                    z: r * Math.cos(phi)
+                });
+            }
+            
+            const attractorTrace = {
+                x: attractorPoints.map(p => p.x),
+                y: attractorPoints.map(p => p.y),
+                z: attractorPoints.map(p => p.z),
+                mode: 'markers',
+                type: 'scatter3d',
+                marker: {
+                    size: 3,
+                    color: '#ff6b6b',
+                    opacity: 0.7
+                },
+                name: 'Global attractor'
+            };
+            
+            const layout = {
+                margin: { l: 0, r: 0, b: 0, t: 30 },
+                scene: {
+                    xaxis: { title: 'Displacement u' },
+                    yaxis: { title: 'Velocity u_t' },
+                    zaxis: { title: 'Memory variable η' },
+                    camera: {
+                        eye: { x: 1.5, y: 1.5, z: 1.5 }
+                    }
+                },
+                height: 500
+            };
+            
+            Plotly.newPlot('phaseSpace3D', [trace, attractorTrace], layout);
+        }
+        
+        // Update all visualizations
+        function updateVisualizations() {
+            // Update attractor existence information
+            const exists = tau < 1.0; // Assume attractor exists when delay < 1
+            document.getElementById('existenceStatus').textContent = exists ? "established" : "may not hold";
+            document.getElementById('existenceStatus').style.color = exists ? "#4CAF50" : "#ff6b6b";
+            
+            // Redraw energy chart
+            const energyCtx = document.getElementById('energyChart');
+            if (energyCtx) {
+                const energyChartInstance = Chart.getChart(energyCtx);
+                if (energyChartInstance) {
+                    energyChartInstance.destroy();
+                }
+                initEnergyChart();
+            }
+            
+            // Update parameter impact charts
+            updateParameterCharts();
+            
+            // Update 3D visualization
+            const phaseSpaceDiv = document.getElementById('phaseSpace3D');
+            if (phaseSpaceDiv) {
+                Plotly.purge(phaseSpaceDiv);
+                init3DPhaseSpace();
+            }
+        }
+        
+        // Initialize parameter impact charts
+        function initParameterCharts() {
+            initParamDelayChart();
+            initParamEnergyChart();
+        }
+        
+        // Initialize delay parameter impact chart
+        function initParamDelayChart() {
+            const ctx = document.createElement('canvas');
+            document.getElementById('paramDelayChart').appendChild(ctx);
+            
+            const times = [];
+            const responseSmallDelay = [];
+            const responseLargeDelay = [];
+            const responseCurrentDelay = [];
+            
+            for (let t = 0; t <= 10; t += 0.1) {
+                times.push(t);
+                // Small delay response
+                responseSmallDelay.push(Math.sin(t) + 0.3 * Math.sin(t - 0.3) * Math.exp(-0.1 * t));
+                // Large delay response
+                responseLargeDelay.push(Math.sin(t) + 0.8 * Math.sin(t - 1.5) * Math.exp(-0.05 * t));
+                // Current delay response
+                responseCurrentDelay.push(Math.sin(t) + 0.5 * Math.sin(t - tau) * Math.exp(-0.08 * t));
+            }
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: times.map(t => t.toFixed(1)),
+                    datasets: [
+                        {
+                            label: 'Small delay (τ=0.3)',
+                            data: responseSmallDelay,
+                            borderColor: '#4CAF50',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            tension: 0.3
+                        },
+                        {
+                            label: `Current delay (τ=${tau})`,
+                            data: responseCurrentDelay,
+                            borderColor: '#ff6b6b',
+                            borderWidth: 3,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Large delay (τ=1.5)',
+                            data: responseLargeDelay,
+                            borderColor: '#2196F3',
+                            borderWidth: 2,
+                            borderDash: [2, 2],
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                boxWidth: 15,
+                                padding: 10
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Time t'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'System response'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Initialize damping parameter impact chart
+        function initParamEnergyChart() {
+            const ctx = document.createElement('canvas');
+            document.getElementById('paramEnergyChart').appendChild(ctx);
+            
+            const times = [];
+            const energySmallDamping = [];
+            const energyCurrentDamping = [];
+            const energyLargeDamping = [];
+            
+            for (let t = 0; t <= 15; t += 0.2) {
+                times.push(t);
+                // Small damping energy decay
+                energySmallDamping.push(10 * Math.exp(-0.2 * t) + 0.5 * Math.sin(3 * t) * Math.exp(-0.1 * t));
+                // Large damping energy decay
+                energyLargeDamping.push(10 * Math.exp(-1.5 * t) + 0.2 * Math.sin(3 * t) * Math.exp(-0.8 * t));
+                // Current damping energy decay
+                energyCurrentDamping.push(10 * Math.exp(-0.8 * mu * t) + 0.3 * Math.sin(3 * t) * Math.exp(-0.4 * t));
+            }
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: times.map(t => t.toFixed(1)),
+                    datasets: [
+                        {
+                            label: 'Small damping (μ=0.3)',
+                            data: energySmallDamping,
+                            borderColor: '#FF9800',
+                            backgroundColor: 'rgba(255, 152, 0, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.3
+                        },
+                        {
+                            label: `Current damping (μ=${mu})`,
+                            data: energyCurrentDamping,
+                            borderColor: '#9C27B0',
+                            backgroundColor: 'rgba(156, 39, 176, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Large damping (μ=2.5)',
+                            data: energyLargeDamping,
+                            borderColor: '#00BCD4',
+                            backgroundColor: 'rgba(0, 188, 212, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                boxWidth: 15,
+                                padding: 10
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Time t'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'System energy E(t)'
+                            },
+                            min: 0
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Update parameter impact charts
+        function updateParameterCharts() {
+            // Update delay parameter impact chart
+            const delayCtx = document.getElementById('paramDelayChart');
+            if (delayCtx && delayCtx.firstChild) {
+                const delayChartInstance = Chart.getChart(delayCtx.firstChild);
+                if (delayChartInstance) {
+                    delayChartInstance.destroy();
+                }
+                delayCtx.innerHTML = '';
+                initParamDelayChart();
+            }
+            
+            // Update damping parameter impact chart
+            const energyCtx = document.getElementById('paramEnergyChart');
+            if (energyCtx && energyCtx.firstChild) {
+                const energyChartInstance = Chart.getChart(energyCtx.firstChild);
+                if (energyChartInstance) {
+                    energyChartInstance.destroy();
+                }
+                energyCtx.innerHTML = '';
+                initParamEnergyChart();
+            }
+        }
+        
+        // Initialize all charts
+        window.onload = function() {
+            // Wait for MathJax to load
+            setTimeout(() => {
+                initMemoryKernelChart();
+                initDelayEffectChart();
+                initEnergyDecayChart();
+                initAttractorChart();
+                initEnergyChart();
+                init3DPhaseSpace();
+                initParameterCharts();
+                
+                // Initial parameter display
+                document.getElementById('delayValue').textContent = tau.toFixed(1);
+                document.getElementById('dampingValue').textContent = mu.toFixed(1);
+            }, 500);
+        };
+    </script>
+</body>
+</html>
